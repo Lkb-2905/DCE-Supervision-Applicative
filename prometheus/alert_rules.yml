@@ -1,0 +1,29 @@
+groups:
+  - name: supervision_alerts
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instance {{ $labels.instance }} down"
+          description: "{{ $labels.instance }} of job {{ $labels.job }} has been down for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[1m]) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Error Rate on {{ $labels.instance }}"
+          description: "Error rate is above 5% (current value: {{ $value }})"
+
+      - alert: HighLatency
+        expr: http_request_duration_seconds_sum / http_request_duration_seconds_count > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Latency on {{ $labels.instance }}"
+          description: "Average latency is above 500ms (current value: {{ $value }}s)"
